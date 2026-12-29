@@ -3,29 +3,171 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Phase 1 - HTML5 Canvas Foundation</title>
+  <title>Cuckoo Heliostat</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <main class="app">
-    <header class="hud">
-      <div class="hud-title">
-        <span class="status-dot" id="statusDot" aria-hidden="true"></span>
-        <h1>Phase 1: Canvas Foundation</h1>
+  <main class="app" data-screen="menu">
+    <!-- Full-viewport HTML5 Canvas (live animated backdrop & game surface) -->
+    <canvas id="gameCanvas" aria-label="Cuckoo Heliostat game canvas"></canvas>
+    <div class="vignette" aria-hidden="true"></div>
+
+    <!-- In-Game HUD (shown only while playing) -->
+    <header class="hud" id="gameHud" hidden>
+      <div class="hud-left">
+        <button id="menuReturnBtn" class="hud-btn" type="button" aria-label="Return to main menu">
+          ← Menu
+        </button>
+        <div class="hud-title">
+          <span class="status-dot" id="statusDot" aria-hidden="true"></span>
+          <span>Cuckoo Heliostat</span>
+        </div>
       </div>
       <div class="hud-stats" aria-live="polite">
         <span id="fpsReadout">FPS: --</span>
         <span id="sizeReadout">Canvas: --</span>
-        <button id="toggleLoopBtn" type="button">Pause</button>
+        <button id="toggleLoopBtn" class="hud-btn" type="button">Pause</button>
       </div>
     </header>
 
-    <section class="canvas-wrapper">
-      <canvas id="gameCanvas" aria-label="HTML5 Canvas animation viewport"></canvas>
+    <!-- Main Menu Overlay -->
+    <section class="overlay main-menu" id="mainMenu" aria-labelledby="gameTitle">
+      <div class="menu-card">
+        <div class="emblem" aria-hidden="true">
+          <svg viewBox="0 0 96 96" width="84" height="84" fill="none">
+            <circle cx="48" cy="48" r="40" stroke="url(#goldGrad)" stroke-width="1.5" stroke-dasharray="4 6" />
+            <circle cx="48" cy="48" r="28" stroke="url(#cyanGrad)" stroke-width="2" />
+            <path d="M48 6v14M48 76v14M6 48h14M76 48h14" stroke="#fbbf24" stroke-width="2" stroke-linecap="round" />
+            <path d="M18.3 18.3l9.9 9.9M67.8 67.8l9.9 9.9M77.7 18.3l-9.9 9.9M28.2 67.8l-9.9 9.9" stroke="#38bdf8" stroke-width="1.5" stroke-linecap="round" opacity="0.8" />
+            <circle cx="48" cy="48" r="12" fill="url(#coreGrad)" />
+            <path d="M48 48L59 34" stroke="#0b1020" stroke-width="2.5" stroke-linecap="round" />
+            <defs>
+              <linearGradient id="goldGrad" x1="8" y1="8" x2="88" y2="88">
+                <stop stop-color="#fde68a" />
+                <stop offset="1" stop-color="#f59e0b" />
+              </linearGradient>
+              <linearGradient id="cyanGrad" x1="20" y1="20" x2="76" y2="76">
+                <stop stop-color="#7dd3fc" />
+                <stop offset="1" stop-color="#0284c7" />
+              </linearGradient>
+              <radialGradient id="coreGrad" cx="45%" cy="40%" r="60%">
+                <stop stop-color="#fef3c7" />
+                <stop offset="0.6" stop-color="#fbbf24" />
+                <stop offset="1" stop-color="#d97706" />
+              </radialGradient>
+            </defs>
+          </svg>
+        </div>
+
+        <p class="eyebrow">PHASE 2 · MAIN MENU</p>
+        <h1 class="game-title" id="gameTitle">CUCKOO<br />HELIOSTAT</h1>
+        <p class="tagline">Align the sun. Outrun the chime.</p>
+
+        <nav class="menu-actions" aria-label="Main menu options">
+          <button id="playBtn" class="btn btn-primary" type="button">
+            <span class="btn-icon" aria-hidden="true">▶</span>
+            <span>Play</span>
+          </button>
+          <button id="instructionsBtn" class="btn btn-secondary" type="button">
+            <span class="btn-icon" aria-hidden="true">?</span>
+            <span>Instructions</span>
+          </button>
+          <button id="exitBtn" class="btn btn-ghost" type="button">
+            <span class="btn-icon" aria-hidden="true">✕</span>
+            <span>Exit</span>
+          </button>
+        </nav>
+
+        <p class="menu-meta">HTML5 Canvas · v0.2</p>
+      </div>
     </section>
 
-    <footer class="hint">
-      Press <kbd>Space</kbd> to pause/resume the loop
+    <!-- Instructions Modal -->
+    <section
+      class="overlay modal-backdrop"
+      id="instructionsPanel"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="instructionsTitle"
+      hidden
+    >
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2 id="instructionsTitle">Instructions</h2>
+          <button id="closeInstructionsBtn" class="icon-close" type="button" aria-label="Close instructions">
+            ✕
+          </button>
+        </div>
+
+        <p class="modal-intro">
+          Guide the solar beam across the clockwork arena before the cuckoo chime runs down.
+        </p>
+
+        <ul class="instructions-list">
+          <li>
+            <span class="badge">Objective</span>
+            <span>Watch the live canvas loop and prepare your heliostat alignment for upcoming gameplay phases.</span>
+          </li>
+          <li>
+            <span class="badge">Pause</span>
+            <span>Press <kbd>Space</kbd> or click <strong>Pause</strong> in the HUD to freeze or resume the loop.</span>
+          </li>
+          <li>
+            <span class="badge">Menu</span>
+            <span>Press <kbd>Esc</kbd> or click <strong>← Menu</strong> at any time to return to the main menu.</span>
+          </li>
+        </ul>
+
+        <div class="modal-footer">
+          <button id="instructionsPlayBtn" class="btn btn-primary btn-sm" type="button">
+            Start Playing
+          </button>
+          <button id="instructionsBackBtn" class="btn btn-secondary btn-sm" type="button">
+            Back to Menu
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Exit Confirmation Modal -->
+    <section
+      class="overlay modal-backdrop"
+      id="exitModal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="exitTitle"
+      hidden
+    >
+      <div class="modal-card modal-compact">
+        <h2 id="exitTitle">Exit Game?</h2>
+        <p class="modal-intro">
+          Are you sure you want to leave Cuckoo Heliostat?
+        </p>
+        <div class="modal-footer">
+          <button id="confirmExitBtn" class="btn btn-danger btn-sm" type="button">
+            Exit
+          </button>
+          <button id="cancelExitBtn" class="btn btn-secondary btn-sm" type="button">
+            Stay
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Graceful Exit Screen (fallback when browser blocks window.close) -->
+    <section class="overlay exit-screen" id="exitScreen" aria-labelledby="goodbyeTitle" hidden>
+      <div class="menu-card modal-compact">
+        <h2 id="goodbyeTitle" class="goodbye-title">Thanks for Playing</h2>
+        <p class="tagline">You can safely close this browser tab, or jump right back in.</p>
+        <button id="returnFromExitBtn" class="btn btn-primary btn-sm" type="button">
+          Return to Main Menu
+        </button>
+      </div>
+    </section>
+
+    <!-- In-Game Bottom Hint -->
+    <footer class="hint" id="gameHint" hidden>
+      Press <kbd>Space</kbd> to pause/resume · <kbd>Esc</kbd> for menu
     </footer>
   </main>
 
